@@ -57,7 +57,8 @@ def main():
                     done += 1
                     print(
                         f"{done}/{total} run {repeat} {stage:<12} {users:>2} users: "
-                        f"p50 {result['p50_ms']} ms, p95 {result['p95_ms']} ms, {result['throughput_rps']} req/s, "
+                        f"p50 {result['p50_ms']} ms, p95 {result['p95_ms']} ms, "
+                        f"{result['throughput_rps']} req/s, "
                         f"errors {result['error_rate']:.2%}",
                         flush=True,
                     )
