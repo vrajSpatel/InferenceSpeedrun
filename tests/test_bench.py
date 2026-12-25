@@ -1,5 +1,6 @@
 import pytest
 
+from bench.runners import parse_cpus
 from bench.summary import combine_runs, percentile, summarize
 from scripts.data import match_lengths
 
@@ -32,6 +33,8 @@ def test_combine_runs_reports_median_and_spread():
             "p99_ms": 1,
             "throughput_rps": 1,
             "error_rate": 0,
+            "cache_hit_rate": 0,
+            "memory_mb": 500,
         }
         for p95 in (30, 10, 20)
     ]
@@ -47,3 +50,8 @@ def test_match_lengths_is_repeatable_and_unique():
     assert picked == match_lengths(pool, reference, size=60, seed=1)
     assert len(set(picked)) == 60
     assert {len(sentence.split()) for sentence in picked} == {3, 4}
+
+
+def test_parse_cpus():
+    assert parse_cpus("0-3") == [0, 1, 2, 3]
+    assert parse_cpus("5") == [5]

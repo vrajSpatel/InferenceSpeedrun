@@ -20,22 +20,26 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: hf-${{ hashFiles('app/config.py') }}
-      - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run python -m scripts.download_model
-      - run: uv run pytest -v
+      - run: uv sync --frozen --group export
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync python -m scripts.download_model
+      - run: uv run --no-sync python -m scripts.export_onnx
+      - run: uv run --no-sync pytest -v -rP
 
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t inference-speedrun .
-      - name: Check the container answers a request
-        run: |
-          docker run -d --name server --memory 2g -p 8000:8000 inference-speedrun
-          curl --retry 30 --retry-delay 2 --retry-all-errors -sf localhost:8000/health
-          curl -sf localhost:8000/predict -H 'Content-Type: application/json' -d '{"text": "a great film"}' | grep POSITIVE
-      - if: failure()
-        run: docker logs server
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run python -m scripts.data
+      - name: Check that the Docker benchmark runs from start to finish
+        run: >
+          uv run python -m bench.run --runner docker --stage baseline parallel
+          --users 2 --seconds 5 --repeats 1 --server-cpus 0-1 --load-cpus 2-3
+          --output /tmp/bench
+      - run: cat /tmp/bench/*_summary.csv
