@@ -4,7 +4,7 @@ from importlib.metadata import version
 
 import psutil
 
-PACKAGES = ["torch", "transformers", "fastapi", "uvicorn", "locust"]
+PACKAGES = ["torch", "transformers", "onnxruntime", "fastapi", "uvicorn", "locust"]
 
 
 def cpu_name() -> str:

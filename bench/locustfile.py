@@ -10,13 +10,15 @@ from locust import FastHttpUser, constant, events, task
 from summary import summarize
 
 SENTENCES = Path(os.environ["TRAFFIC_FILE"]).read_text(encoding="utf-8").splitlines()
-random.Random(int(os.getenv("TRAFFIC_SEED", "7"))).shuffle(SENTENCES)
+POPULAR, FRESH = SENTENCES[:100], SENTENCES[100:]
 
+REPEAT_RATE = float(os.environ["REPEAT_RATE"])
 SECONDS = float(os.environ["MEASURE_SECONDS"])
 
 latencies = []
 errors = 0
-position = 0
+position = int(os.environ["TRAFFIC_OFFSET"])
+rng = random.Random(position)
 runner = None
 
 
@@ -39,6 +41,7 @@ def measure():
     while (remaining := start + SECONDS - time.perf_counter()) > 0:
         gevent.sleep(remaining)
     result = summarize(latencies, errors, time.perf_counter() - start)
+    result["next_offset"] = position
     Path(os.environ["RESULT_FILE"]).write_text(json.dumps(result), encoding="utf-8")
     runner.quit()
 
@@ -52,12 +55,18 @@ def record(response_time, exception, **kwargs):
         latencies.append(response_time)
 
 
+def next_text() -> str:
+    global position
+    if rng.random() < REPEAT_RATE:
+        return rng.choice(POPULAR)
+    text = FRESH[position % len(FRESH)]
+    position += 1
+    return text
+
+
 class Client(FastHttpUser):
     wait_time = constant(0)
 
     @task
     def predict(self):
-        global position
-        text = SENTENCES[position % len(SENTENCES)]
-        position += 1
-        self.client.post("/predict", json={"text": text})
+        self.client.post("/predict", json={"text": next_text()})

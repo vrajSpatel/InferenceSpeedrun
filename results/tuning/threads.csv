@@ -1,0 +1,13 @@
+stage,threads,p50_ms
+torch-tuned,1,61.12
+torch-tuned,2,62.34
+torch-tuned,4,39.2
+torch-tuned,8,30.81
+onnx,1,41.78
+onnx,2,29.43
+onnx,4,21.22
+onnx,8,15.32
+onnx-int8,1,22.43
+onnx-int8,2,18.11
+onnx-int8,4,13.07
+onnx-int8,8,9.4

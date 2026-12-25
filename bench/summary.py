@@ -1,7 +1,15 @@
 import math
 from statistics import median
 
-METRICS = ["p50_ms", "p95_ms", "p99_ms", "throughput_rps", "error_rate"]
+METRICS = [
+    "p50_ms",
+    "p95_ms",
+    "p99_ms",
+    "throughput_rps",
+    "error_rate",
+    "cache_hit_rate",
+    "memory_mb",
+]
 
 
 def percentile(values: list[float], percent: float) -> float:
