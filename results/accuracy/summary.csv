@@ -1,0 +1,8 @@
+stage,correct,total,accuracy,labels_changed
+baseline,794,872,0.9106,0
+torch-tuned,794,872,0.9106,0
+onnx,794,872,0.9106,0
+onnx-int8,787,872,0.9025,15
+batching,790,872,0.906,12
+cache,790,872,0.906,12
+parallel,787,872,0.9025,15

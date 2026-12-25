@@ -1,0 +1,11 @@
+operation,share
+DynamicQuantizeMatMul,0.5628
+MatMulIntegerToFloat,0.1934
+SkipLayerNormalization,0.0904
+Gelu,0.0303
+Transpose,0.0217
+Reshape,0.0149
+FusedMatMul,0.0114
+Where,0.0098
+MatMul,0.0088
+Slice,0.0086

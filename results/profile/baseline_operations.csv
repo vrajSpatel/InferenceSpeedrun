@@ -1,0 +1,11 @@
+operation,share
+aten::addmm,0.7553
+aten::native_layer_norm,0.0429
+aten::gelu,0.0362
+aten::_scaled_dot_product_flash_attention_for_cpu,0.023
+aten::linear,0.022
+aten::copy_,0.0212
+aten::view,0.0155
+aten::add,0.0137
+aten::t,0.0112
+aten::transpose,0.011

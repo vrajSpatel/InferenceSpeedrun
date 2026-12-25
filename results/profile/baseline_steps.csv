@@ -1,0 +1,6 @@
+step,ms,share
+parse_request,0.026,0.0008
+tokenize,0.421,0.0133
+model,31.019,0.9813
+postprocess,0.096,0.003
+serialize_response,0.049,0.0015
