@@ -25,6 +25,23 @@ class Metrics:
             registry=self.registry,
         )
         self.texts = Counter("predict_texts", "Texts classified", ["stage"], registry=self.registry)
+        self.cache = Counter(
+            "predict_cache_lookups", "Cache lookups", ["stage", "result"], registry=self.registry
+        )
+        self.batch_size = Histogram(
+            "predict_batch_size",
+            "Texts in each model batch",
+            ["stage"],
+            buckets=(1, 2, 4, 8, 16, 32),
+            registry=self.registry,
+        )
+
+    def record_cache(self, hits: int, misses: int):
+        self.cache.labels(self.stage, "hit").inc(hits)
+        self.cache.labels(self.stage, "miss").inc(misses)
+
+    def record_batch(self, size: int):
+        self.batch_size.labels(self.stage).observe(size)
 
     def record_request(self, status: int, seconds: float):
         self.requests.labels(self.stage, str(status)).inc()

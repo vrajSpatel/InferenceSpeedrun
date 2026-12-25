@@ -1,7 +1,6 @@
-import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Response
 from fastapi.concurrency import run_in_threadpool
 from prometheus_client import CONTENT_TYPE_LATEST
 from pydantic import BaseModel, field_validator
@@ -9,6 +8,7 @@ from pydantic import BaseModel, field_validator
 from app.backends import load_backend
 from app.config import MAX_CHARS, MAX_ITEMS, Stage, get_stage
 from app.metrics import Metrics, MetricsMiddleware
+from app.service import PredictionService
 
 
 class PredictRequest(BaseModel):
@@ -45,19 +45,19 @@ def create_app(stage: Stage | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.backend = await run_in_threadpool(load_backend, stage)
-        app.state.model_lock = asyncio.Lock()
+        backend = await run_in_threadpool(load_backend, stage)
+        app.state.service = PredictionService(backend, stage, metrics)
+        app.state.service.start()
         yield
+        await app.state.service.stop()
 
     app = FastAPI(title="Inference Speedrun", lifespan=lifespan)
     app.add_middleware(MetricsMiddleware, metrics=metrics)
 
     @app.post("/predict")
-    async def predict(body: PredictRequest, request: Request) -> PredictResponse:
+    async def predict(body: PredictRequest) -> PredictResponse:
         texts = [body.text] if isinstance(body.text, str) else body.text
-        state = request.app.state
-        async with state.model_lock:
-            predictions = await run_in_threadpool(state.backend.predict, texts)
+        predictions = await app.state.service.predict(texts)
         metrics.record_texts(len(texts))
         return PredictResponse(
             results=[PredictionOut(label=p.label, score=p.score) for p in predictions]
