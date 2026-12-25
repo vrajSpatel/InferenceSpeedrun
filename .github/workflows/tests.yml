@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('app/config.py') }}
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python -m scripts.download_model
+      - run: uv run pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t inference-speedrun .
+      - name: Check the container answers a request
+        run: |
+          docker run -d --name server --memory 2g -p 8000:8000 inference-speedrun
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sf localhost:8000/health
+          curl -sf localhost:8000/predict -H 'Content-Type: application/json' -d '{"text": "a great film"}' | grep POSITIVE
+      - if: failure()
+        run: docker logs server
