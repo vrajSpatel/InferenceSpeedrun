@@ -102,6 +102,8 @@ uv run python -m scripts.export_onnx
 uv run --env-file stage.env uvicorn app.main:create_app --factory
 ```
 
+On Windows, you can double-click `run.bat` instead of typing the last three commands. It opens the page for you.
+
 Open http://localhost:8000/docs, choose `POST /predict`, click **Try it out** and send:
 
 ```json
