@@ -1,0 +1,4 @@
+stage,repeat_rate,run,users,p50_ms,p95_ms,p99_ms,throughput_rps,error_rate,requests,seconds,cache_hit_rate,memory_mb
+cache,0.6,1,32,3.23,377.35,415.75,232.01,0.0,6963,30.01,0.6117,373
+cache,0.6,2,32,3.39,374.1,397.66,223.74,0.0,6713,30.0,0.5936,374
+cache,0.6,3,32,3.3,381.34,400.97,239.72,0.0,7193,30.01,0.6012,373

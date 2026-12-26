@@ -103,15 +103,19 @@ app/
   main.py          API routes
   config.py        stage settings
   backends.py      PyTorch and ONNX Runtime models
+  service.py       cache and queue in front of the model
   batcher.py       request queue
   cache.py         LRU cache
   metrics.py       Prometheus metrics
 scripts/
   export_onnx.py   export and quantize
   accuracy.py      accuracy per stage
-  profile.py       time breakdown
+  profile_stage.py time breakdown
+  charts.py        README and notebook charts
 bench/
   run.py           benchmark command
+  runners.py       native and Docker runners
+  tune.py          settings sweeps
   locustfile.py    simulated users
   machine.py       machine details
 tests/
@@ -138,4 +142,4 @@ The README opens with a plain-English explanation for people who don't work in t
 - **Native benchmarks.** Docker was not available on the laptop, so the published numbers come from `--runner native`: the server and Locust are plain Windows processes pinned to separate CPU cores, with no memory limit. `--runner docker` applies the 2 GB limit and is checked in CI.
 - **Interleaved repeats.** Each round goes through every stage before the next round starts, so heat and background activity are spread across all stages.
 - **Stage 6 became parallel workers inside one process.** Eight threads share one copy of the model, each running one request. This needs less memory than several processes and keeps one shared cache.
-- **Stage 6 turns batching off.** Batching lowered throughput in the tuning sweeps, so it is kept as a measured stage but not carried forward.
+- **Stage 6 turns batching off.** In the tuning sweeps, batches of 8 made no real difference with one worker and lowered throughput with several, so batching is kept as a measured stage but not carried forward.

@@ -1,0 +1,25 @@
+{
+  "cpu": "AMD Ryzen 7 7435HS",
+  "physical_cores": 8,
+  "logical_cores": 16,
+  "ram_gb": 15.8,
+  "free_ram_gb": 4.6,
+  "os": "Windows-11-10.0.26300-SP0",
+  "plugged_in": true,
+  "packages": {
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "onnxruntime": "1.32.0",
+    "fastapi": "0.168.5",
+    "uvicorn": "0.58.0",
+    "locust": "2.48.0"
+  },
+  "git_commit": "4cf6be0e0dae04fde37f11e3356a5b6254209f3a",
+  "uncommitted_changes": false,
+  "date": "2026-12-26T17:13:38-04:00",
+  "command": "uv run python -m bench.run --stage cache parallel --users 32 --repeat-rate 0.3",
+  "runner": "native",
+  "server_cpus": "0-7",
+  "load_cpus": "8-15",
+  "server_memory": "not limited"
+}

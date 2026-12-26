@@ -1,0 +1,2 @@
+stage,users,runs,p50_ms,p50_ms_min,p50_ms_max,p95_ms,p95_ms_min,p95_ms_max,p99_ms,p99_ms_min,p99_ms_max,throughput_rps,throughput_rps_min,throughput_rps_max,error_rate,error_rate_min,error_rate_max,cache_hit_rate,cache_hit_rate_min,cache_hit_rate_max,memory_mb,memory_mb_min,memory_mb_max
+parallel,32,3,161.58,147.52,162.15,204.66,186.72,205.51,221.09,211.33,224.45,258.05,256.94,281.3,0.0,0.0,0.0,0.2922,0.2885,0.2944,376,376,376

@@ -1,0 +1,5 @@
+stage,users,runs,p50_ms,p50_ms_min,p50_ms_max,p95_ms,p95_ms_min,p95_ms_max,p99_ms,p99_ms_min,p99_ms_max,throughput_rps,throughput_rps_min,throughput_rps_max,error_rate,error_rate_min,error_rate_max,cache_hit_rate,cache_hit_rate_min,cache_hit_rate_max,memory_mb,memory_mb_min,memory_mb_max
+batching,1,3,31.62,31.58,31.65,40.11,37.44,62.39,77.4,40.91,93.03,30.36,28.16,31.55,0.0,0.0,0.0,0,0,0,372,370,373
+batching,8,3,78.9,63.9,82.09,100.78,73.04,102.09,118.15,115.22,128.18,96.79,94.89,114.97,0.0,0.0,0.0,0,0,0,371,367,372
+batching,32,3,329.12,316.42,334.14,369.66,357.29,394.04,521.57,494.35,589.98,98.52,93.48,101.35,0.0,0.0,0.0,0,0,0,373,369,373
+batching,64,3,650.07,540.73,671.13,703.56,673.78,749.78,718.75,707.42,969.82,97.72,93.33,113.08,0.0,0.0,0.0,0,0,0,372,164,378
