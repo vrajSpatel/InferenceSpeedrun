@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app.config import STAGES
 from bench.machine import machine_details
+from bench.power import keep_awake, wait_for_charger
 from bench.runners import RUNNERS, Benchmark
 from bench.summary import combine_runs
 from scripts.csv_files import write_csv
@@ -13,6 +14,13 @@ from scripts.data import TRAFFIC_FILE
 
 WARMUP_SECONDS = 5
 RESULTS_DIR = Path("results/bench")
+
+
+def save(output: Path, name: str, rows: list[dict], details: dict):
+    write_csv(output / f"{name}_runs.csv", rows)
+    write_csv(output / f"{name}_summary.csv", combine_runs(rows))
+    details_file = output / f"{name}_machine.json"
+    details_file.write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -31,6 +39,7 @@ def main():
     if not TRAFFIC_FILE.exists():
         sys.exit("Traffic file is missing, run: uv run python -m scripts.data")
 
+    wait_for_charger()
     runner = RUNNERS[args.runner](args.server_cpus, args.load_cpus)
     details = machine_details() | {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -41,6 +50,7 @@ def main():
     } | runner.limits()  # fmt: skip
     runner.prepare()
 
+    suffix = f"_repeat{args.repeat_rate * 100:.0f}" if args.repeat_rate else ""
     benchmark = Benchmark(runner)
     rows = {stage: [] for stage in args.stage}
     total = args.repeats * len(args.stage) * len(args.users)
@@ -54,6 +64,7 @@ def main():
                     result["memory_mb"] = runner.memory_mb()
                     row = {"stage": stage, "repeat_rate": args.repeat_rate, "run": repeat}
                     rows[stage].append(row | {"users": users} | result)
+                    save(args.output, stage + suffix, rows[stage], details)
                     done += 1
                     print(
                         f"{done}/{total} run {repeat} {stage:<12} {users:>2} users: "
@@ -63,14 +74,9 @@ def main():
                         flush=True,
                     )
 
-    suffix = f"_repeat{args.repeat_rate * 100:.0f}" if args.repeat_rate else ""
-    for stage, stage_rows in rows.items():
-        write_csv(args.output / f"{stage}{suffix}_runs.csv", stage_rows)
-        write_csv(args.output / f"{stage}{suffix}_summary.csv", combine_runs(stage_rows))
-        details_file = args.output / f"{stage}{suffix}_machine.json"
-        details_file.write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8")
     print(f"Saved results to {args.output}")
 
 
 if __name__ == "__main__":
-    main()
+    with keep_awake():
+        main()

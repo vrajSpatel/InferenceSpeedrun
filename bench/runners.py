@@ -11,6 +11,7 @@ from pathlib import Path
 
 import psutil
 
+from bench.power import on_battery, wait_for_charger
 from scripts.data import TRAFFIC_FILE
 
 PORT = 8000
@@ -206,6 +207,10 @@ class DockerRunner:
 RUNNERS = {runner.name: runner for runner in (NativeRunner, DockerRunner)}
 
 
+class InterruptedRun(Exception):
+    pass
+
+
 class Benchmark:
     def __init__(self, runner):
         self.runner = runner
@@ -230,7 +235,16 @@ class Benchmark:
             time.sleep(0.5)
         raise RuntimeError(f"Server did not become ready:\n{self.runner.logs()}")
 
-    def load(self, users: int, seconds: float, repeat_rate: float = 0) -> dict:
+    def load(self, users: int, seconds: float, repeat_rate: float = 0, attempts: int = 5) -> dict:
+        for _ in range(attempts):
+            wait_for_charger()
+            try:
+                return self._load_once(users, seconds, repeat_rate)
+            except InterruptedRun as reason:
+                print(f"Repeating this measurement: {reason}", flush=True)
+        raise RuntimeError(f"Gave up after {attempts} interrupted measurements")
+
+    def _load_once(self, users: int, seconds: float, repeat_rate: float) -> dict:
         hits, misses = cache_lookups()
         result = self.runner.load(
             users,
@@ -240,9 +254,11 @@ class Benchmark:
                 "TRAFFIC_OFFSET": str(self.offset),
             },
         )
-        if abs(result["seconds"] - seconds) > 0.02 * seconds:
-            raise RuntimeError(f"Expected a {seconds}s run but measured {result['seconds']}s")
         self.offset = result.pop("next_offset") + users
+        if abs(result["seconds"] - seconds) > 0.02 * seconds:
+            raise InterruptedRun(f"expected {seconds}s but measured {result['seconds']}s")
+        if on_battery():
+            raise InterruptedRun("the charger was unplugged")
         new_hits, new_misses = cache_lookups()
         lookups = new_hits + new_misses - hits - misses
         result["cache_hit_rate"] = round((new_hits - hits) / lookups, 4) if lookups else 0
